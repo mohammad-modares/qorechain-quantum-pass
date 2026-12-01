@@ -23,17 +23,17 @@ on the QoreChain Diana testnet and reads it back from the chain.
 5. `scripts/verify.mjs` reads the transaction back from the public REST endpoint
    and prints the proof (code 0, `PQCHybridSignature` extension, `pqc_hybrid_verify`).
 
-## Status (1 Dec 2026, ~06:15 Tehran)
+## Status (1 Dec 2026, ~06:45 Tehran)
 
 - [x] Project scaffolded with the official `create-qorechain-dapp@latest` (Hardhat template)
 - [x] `pnpm test` passes locally: 2 passing (Counter starts at constructor value,
       increments and emits CountChanged)
 - [x] Throwaway testnet account created (see below)
-- [ ] **Faucet claim — the one step left before the on-chain transaction.**
-      The Dashboard faucet needs a signed-in account, so this step is done in the
-      browser (2 minutes). After the claim lands, run `pnpm window register`,
-      `pnpm window open`, `pnpm deploy:testnet`, then `node scripts/verify.mjs <hash>`
-      and paste the results into [Evidence](#evidence) below.
+- [x] **Faucet claimed 1 Dec ~06:40 Tehran: 100 QOR** (plus 1000 fUSD · 0.5 fETH · 0.02 fBTC),
+      faucet tx `183C1F245FB57604D9889D5EADF542EA2C1235D16AC9E58838BD75F4EAA54CF5`
+- [x] PQC key registered on chain, hybrid window-open transaction sent and verified
+      (`pqc_hybrid_verify` status `verified`, see [Evidence](#evidence))
+- [x] Counter contract deployed on testnet inside the window
 - [ ] Demo video (≤ 3 min) — script in `video-script.md`
 - [ ] Submission on build.qorechain.io (needs the builder's GitHub/X sign-in)
 
@@ -43,8 +43,8 @@ on the QoreChain Diana testnet and reads it back from the chain.
 |---|---|
 | EVM address | `0xA193A39EE4Bbe4342DFD13D6A5E419Eedb574F8C` |
 | QoreChain address | `qor15xf688hyh0jrgt0az0t2teqeamd4wnuvs73wpj` |
-| Balance (1 Dec 2026) | 0 QOR — unfunded, awaiting the faucet claim |
-| PQC key | not registered yet (needs funding first) |
+| Balance (1 Dec 2026, ~06:41 Tehran) | 100 QOR (100000000 uqor, verified on-chain) + fest tokens |
+| PQC key | registered 1 Dec: `12C61A4DBFF3BD66FC6F42476A6FD447FEB20CC2DB0D4CEB26618A317184FB1E` |
 
 The private key and the `QRC1` recovery code live only in the local `.env`
 (which is gitignored and never committed). Anyone with them controls this
@@ -88,18 +88,19 @@ it first, then deploy, and give it ~10 seconds to settle before
 again). Opening replaces any earlier window. `pnpm window open` sizes the
 window for transactions of up to 3,000,000 gas at a 250 gwei fee cap.
 
-## Evidence
+## Evidence (verified on-chain 1 Dec 2026, ~06:45 Tehran)
 
-<!-- Fill in after the funded run. Do not invent values. -->
-
-- Hybrid (window-open) transaction hash: _pending funding_
-- Explorer link (Testnet): _pending funding_
-- REST: `curl -s https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/<HASH>`
-- Expected proof: `tx_response.code` 0, `PQCHybridSignature` extension with a
-  4,627-byte ML-DSA-87 signature next to the 64-byte secp256k1 signature, and a
-  `pqc_hybrid_verify` event with `status` `verified`.
-- Counter contract address: _pending funding_
-- Deployed Counter transaction hash: _pending funding_
+- Hybrid (window-open) transaction hash: `D06EB0CCA6ED72F3407FC68A8B7F3107291A534E3EEE7C117AE325D7E79CE994`
+- Explorer link (Testnet): https://explore.qore.network — switch to Testnet, search for the hash above
+- REST: `curl -s https://api-testnet.qore.host/cosmos/tx/v1beta1/txs/D06EB0CCA6ED72F3407FC68A8B7F3107291A534E3EEE7C117AE325D7E79CE994`
+- Proof: `tx_response.code` 0, height 11064443, `PQCHybridSignature` extension
+  (algorithm_id 1, ML-DSA-87), `pqc_hybrid_verify` event with `status` `verified`
+  (algorithm `dilithium5`, address `qor15xf688hyh0jrgt0az0t2teqeamd4wnuvs73wpj`).
+  Window: 600 blocks, 5 txs, 3,750,000 uqor.
+- PQC key registration hash: `12C61A4DBFF3BD66FC6F42476A6FD447FEB20CC2DB0D4CEB26618A317184FB1E`
+- Faucet claim transaction hash: `183C1F245FB57604D9889D5EADF542EA2C1235D16AC9E58838BD75F4EAA54CF5`
+- Counter contract address: `0x6B05b8a700106A3cF368052c4dAE749953FcB23A`
+- Deployed Counter transaction hash: `0x9f549f31a9af5afc196f93ce7f598201e6615fdd0867627ee69eca0151319651` (block 11064460)
 
 ## Verify any hash by hand
 
